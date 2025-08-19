@@ -156,10 +156,10 @@ export function AccessibleInput({
         <div className="space-y-2">
             <label
                 htmlFor={inputId}
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-card-foreground"
             >
                 {label}
-                {required && <span className="text-red-500 ml-1">*</span>}
+                {required && <span className="text-destructive ml-1">*</span>}
             </label>
             <input
                 id={inputId}
@@ -167,16 +167,16 @@ export function AccessibleInput({
                 aria-invalid={!!error}
                 required={required}
                 {...props}
-                className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${error ? 'border-red-300' : 'border-gray-300'
+                className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-card text-card-foreground ${error ? 'border-destructive' : 'border-border'
                     }`}
             />
             {description && (
-                <p id={descriptionId} className="text-sm text-gray-500">
+                <p id={descriptionId} className="text-sm text-muted-foreground">
                     {description}
                 </p>
             )}
             {error && (
-                <p id={errorId} className="text-sm text-red-600" role="alert">
+                <p id={errorId} className="text-sm text-destructive" role="alert">
                     {error}
                 </p>
             )}
@@ -233,7 +233,7 @@ export function AccessibleModal({
             <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                 {/* 배경 오버레이 */}
                 <div
-                    className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+                    className="fixed inset-0 bg-gray-500/75 dark:bg-black/75 transition-opacity"
                     aria-hidden="true"
                     onClick={onClose}
                 />
@@ -241,21 +241,21 @@ export function AccessibleModal({
                 {/* 모달 컨텐츠 */}
                 <div
                     ref={modalRef}
-                    className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
+                    className="inline-block align-bottom bg-card rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-border"
                     tabIndex={-1}
                     onKeyDown={(e) => handleKeyDown(e, undefined, onClose)}
                 >
-                    <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div className="bg-card px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                         <div className="sm:flex sm:items-start">
                             <div className="mt-3 text-center sm:mt-0 sm:text-left w-full">
                                 <h3
                                     id="modal-title"
-                                    className="text-lg leading-6 font-medium text-gray-900"
+                                    className="text-lg leading-6 font-medium text-card-foreground"
                                 >
                                     {title}
                                 </h3>
                                 {description && (
-                                    <p id="modal-description" className="mt-2 text-sm text-gray-500">
+                                    <p id="modal-description" className="mt-2 text-sm text-muted-foreground">
                                         {description}
                                     </p>
                                 )}
@@ -285,7 +285,7 @@ export function FocusIndicator() {
     return (
         <style jsx global>{`
       *:focus {
-        outline: 2px solid #3b82f6;
+        outline: 2px solid hsl(var(--primary));
         outline-offset: 2px;
       }
       
@@ -294,7 +294,7 @@ export function FocusIndicator() {
       }
       
       *:focus-visible {
-        outline: 2px solid #3b82f6;
+        outline: 2px solid hsl(var(--primary));
         outline-offset: 2px;
       }
     `}</style>

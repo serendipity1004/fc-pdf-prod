@@ -38,11 +38,11 @@ export class ErrorBoundary extends Component<Props, State> {
             }
 
             return (
-                <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                    <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-6">
-                        <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full">
+                <div className="min-h-screen flex items-center justify-center bg-background">
+                    <div className="max-w-md w-full bg-card shadow-lg rounded-lg p-6 border border-border">
+                        <div className="flex items-center justify-center w-12 h-12 mx-auto bg-destructive/10 rounded-full">
                             <svg
-                                className="w-6 h-6 text-red-600"
+                                className="w-6 h-6 text-destructive"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -56,26 +56,26 @@ export class ErrorBoundary extends Component<Props, State> {
                             </svg>
                         </div>
                         <div className="mt-4 text-center">
-                            <h3 className="text-lg font-medium text-gray-900">
+                            <h3 className="text-lg font-medium text-card-foreground">
                                 예상치 못한 오류가 발생했습니다
                             </h3>
-                            <p className="mt-2 text-sm text-gray-500">
+                            <p className="mt-2 text-sm text-muted-foreground">
                                 애플리케이션에서 오류가 발생했습니다. 페이지를 새로고침하거나 다시 시도해주세요.
                             </p>
                             <div className="mt-4">
                                 <button
                                     onClick={() => window.location.reload()}
-                                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
                                 >
                                     페이지 새로고침
                                 </button>
                             </div>
                             {process.env.NODE_ENV === 'development' && this.state.error && (
                                 <details className="mt-4 text-left">
-                                    <summary className="cursor-pointer text-sm text-gray-600 hover:text-gray-800">
+                                    <summary className="cursor-pointer text-sm text-muted-foreground hover:text-card-foreground transition-colors">
                                         개발자 정보 (클릭하여 확장)
                                     </summary>
-                                    <div className="mt-2 p-3 bg-gray-100 rounded text-xs font-mono text-gray-700 overflow-auto">
+                                    <div className="mt-2 p-3 bg-muted rounded text-xs font-mono text-muted-foreground overflow-auto">
                                         <div><strong>Error:</strong> {this.state.error.toString()}</div>
                                         {this.state.errorInfo && (
                                             <div className="mt-2">

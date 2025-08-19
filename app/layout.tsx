@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { AccessibilityProvider } from '@/components/accessibility'
+import { ThemeProvider } from '@/components/theme-provider'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -20,11 +21,13 @@ export default function RootLayout({
         <html lang="ko">
             <body className={inter.className}>
                 <ErrorBoundary>
-                    <AccessibilityProvider>
-                        <div className="min-h-screen bg-gray-50">
-                            {children}
-                        </div>
-                    </AccessibilityProvider>
+                    <ThemeProvider>
+                        <AccessibilityProvider>
+                            <div className="min-h-screen bg-background">
+                                {children}
+                            </div>
+                        </AccessibilityProvider>
+                    </ThemeProvider>
                 </ErrorBoundary>
             </body>
         </html>
