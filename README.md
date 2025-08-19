@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PDF 페이지 분할 서비스
 
-## Getting Started
+PDF 파일을 페이지별로 분할하여 다운로드할 수 있는 웹 서비스입니다.
 
-First, run the development server:
+## 🚀 Phase 1 완료 현황
 
+### ✅ 구현된 기능
+- [x] Next.js 프로젝트 설정 완료
+- [x] Tailwind CSS 설정 완료
+- [x] PDF 파일 드래그앤드롭 업로드 작동
+- [x] PDF 파일 읽기 및 페이지 수 확인 가능
+- [x] 기본 레이아웃 및 반응형 디자인 적용
+
+### 🔧 기술 스택
+- **프레임워크**: Next.js 15 (App Router)
+- **언어**: TypeScript
+- **스타일링**: Tailwind CSS
+- **PDF 처리**: pdf-lib
+- **파일 업로드**: react-dropzone
+
+## 🛠️ 설치 및 실행
+
+### 1. 의존성 설치
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. 개발 서버 실행
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. 브라우저에서 확인
+http://localhost:3000 으로 접속하여 서비스를 확인할 수 있습니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📁 프로젝트 구조
 
-## Learn More
+```
+pdf/
+├── app/                    # Next.js App Router
+│   ├── globals.css        # 전역 스타일
+│   ├── layout.tsx         # 루트 레이아웃
+│   └── page.tsx           # 메인 페이지
+├── components/             # React 컴포넌트
+│   ├── layout.tsx         # 메인 레이아웃
+│   ├── pdf-uploader.tsx   # PDF 업로드 컴포넌트
+│   └── pdf-info.tsx       # PDF 정보 표시 컴포넌트
+├── PRD/                    # 프로젝트 요구사항 문서
+└── package.json           # 프로젝트 설정
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 🎯 주요 기능
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### PDF 업로드
+- 드래그앤드롭으로 PDF 파일 업로드
+- 파일 선택 버튼으로 업로드
+- PDF 파일 유효성 검사 (50MB 제한)
+- 실시간 파일 정보 표시
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### PDF 정보 표시
+- 총 페이지 수
+- 파일 크기
+- 파일명
+- 로딩 상태 및 에러 처리
 
-## Deploy on Vercel
+## 🔮 다음 단계 (Phase 2)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Phase 2에서는 다음 기능들이 추가될 예정입니다:
+- PDF 페이지별 분할 기능
+- 개별 페이지 다운로드
+- 전체 ZIP 압축 다운로드
+- 진행률 표시
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🧪 테스트 시나리오
+
+### 파일 업로드 테스트
+1. **정상 업로드**: PDF 파일 드래그앤드롭 → 성공
+2. **잘못된 형식**: 비PDF 파일 업로드 → 에러 메시지 표시
+3. **파일 크기**: 50MB 이하 PDF 파일 → 정상 처리
+
+### PDF 읽기 테스트
+1. **다양한 페이지 수**: 1페이지, 10페이지, 100페이지 PDF 테스트
+2. **페이지 수 정확성**: 파일 정보와 실제 페이지 수 일치 확인
+3. **파일 정보**: 크기, 이름 정확히 표시 확인
+
+### UI 테스트
+1. **반응형 디자인**: 모바일/데스크톱 화면에서 정상 동작
+2. **로딩 상태**: 파일 처리 중 로딩 표시 확인
+3. **에러 처리**: 오류 상황에서 적절한 메시지 표시
+
+## 🚨 알려진 이슈
+
+현재 Phase 1에서는 다음 이슈들이 있을 수 있습니다:
+- 매우 큰 PDF 파일 처리 시 성능 이슈
+- 브라우저 호환성 (최신 브라우저 권장)
+- PDF 파일 손상 시 에러 처리
+
+## 📝 라이선스
+
+이 프로젝트는 MIT 라이선스 하에 배포됩니다.
