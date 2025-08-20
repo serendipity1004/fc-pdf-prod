@@ -49,8 +49,8 @@ export default function Home() {
             </div>
 
             <div className="relative min-h-screen overflow-hidden">
-                {/* 3D 로봇 배경 - 분할 완료 전에만 표시 */}
-                {splitPages.length === 0 && (
+                {/* 3D 로봇 배경 - 분할 시작 전에만 표시 */}
+                {splitPages.length === 0 && !processingState.isProcessing && (
                     <div className="absolute inset-0 z-0">
                         <InteractiveRobotSpline
                             scene={ROBOT_SCENE_URL}
@@ -61,8 +61,8 @@ export default function Home() {
 
                 {/* 메인 콘텐츠 */}
                 <div className="relative z-20 min-h-screen px-4 py-8">
-                    {/* 헤더 - 분할 완료 전에만 표시 */}
-                    {splitPages.length === 0 && (
+                    {/* 헤더 - 분할 시작 전에만 표시 */}
+                    {splitPages.length === 0 && !processingState.isProcessing && (
                         <div className="text-center mb-12 pt-20">
                             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 drop-shadow-2xl">
                                 PDF 페이지 분할 서비스
@@ -157,8 +157,8 @@ export default function Home() {
                     </div>
                 </div>
 
-                {/* PDF 드롭존 - 전체 화면을 덮음 (분할 완료 전에만 활성화) */}
-                {splitPages.length === 0 && (
+                {/* PDF 드롭존 - 전체 화면을 덮음 (분할 시작 전에만 활성화) */}
+                {splitPages.length === 0 && !processingState.isProcessing && (
                     <PDFDropZone
                         onFileSelect={handleFileSelect}
                         isProcessing={processingState.isProcessing}
