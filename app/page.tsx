@@ -107,14 +107,8 @@ export default function Home() {
                                     </h2>
                                     <div className="space-x-4">
                                         <button
-                                            onClick={() => downloadAllAsZip()}
-                                            className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-lg text-base font-medium transition-colors shadow-md hover:shadow-lg"
-                                        >
-                                            전체 다운로드 (ZIP)
-                                        </button>
-                                        <button
                                             onClick={handleReset}
-                                            className="text-muted-foreground hover:text-card-foreground text-base font-medium px-6 py-3 border border-border rounded-lg hover:bg-muted transition-colors"
+                                            className="text-muted-foreground hover:text-card-foreground text-base font-medium px-3 py-2 border border-border rounded-lg hover:bg-muted transition-colors"
                                         >
                                             새로 시작
                                         </button>

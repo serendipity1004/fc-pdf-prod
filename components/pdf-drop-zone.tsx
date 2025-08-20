@@ -13,43 +13,35 @@ export function PDFDropZone({ onFileSelect, isProcessing }: PDFDropZoneProps) {
 
     // 컴포넌트 마운트 확인
     useEffect(() => {
-        console.log('PDFDropZone: Component mounted');
-        return () => console.log('PDFDropZone: Component unmounted');
+        return () => { }; // 컴포넌트 언마운트 시 정리 작업만
     }, []);
 
     // isProcessing이 true가 되면 드래그 상태 초기화
     useEffect(() => {
         if (isProcessing) {
-            console.log('PDFDropZone: Processing started, resetting drag state');
             setIsDragActive(false);
         }
     }, [isProcessing]);
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
-        console.log('PDFDropZone: onDrop called', acceptedFiles);
         if (acceptedFiles.length > 0) {
             const file = acceptedFiles[0];
-            console.log('PDFDropZone: File received', file.name, file.type, file.size);
             if (file.type === 'application/pdf') {
-                console.log('PDFDropZone: Calling onFileSelect');
                 // 드롭 완료 후 드래그 상태 즉시 초기화
                 setIsDragActive(false);
                 onFileSelect(file);
             } else {
-                console.log('PDFDropZone: File is not PDF', file.type);
                 setIsDragActive(false);
             }
         }
     }, [onFileSelect]);
 
     const onDropRejected = useCallback((rejectedFiles: any[]) => {
-        console.log('PDFDropZone: onDropRejected', rejectedFiles);
         // 드롭 거부 시에도 드래그 상태 초기화
         setIsDragActive(false);
     }, []);
 
     const onDragEnter = useCallback((event: any) => {
-        console.log('PDFDropZone: onDragEnter', event);
         // 처리 중이 아닐 때만 드래그 상태 활성화
         if (!isProcessing) {
             setIsDragActive(true);
@@ -57,12 +49,10 @@ export function PDFDropZone({ onFileSelect, isProcessing }: PDFDropZoneProps) {
     }, [isProcessing]);
 
     const onDragLeave = useCallback((event: any) => {
-        console.log('PDFDropZone: onDragLeave', event);
         setIsDragActive(false);
     }, []);
 
     const onDragOver = useCallback((event: any) => {
-        console.log('PDFDropZone: onDragOver', event);
         event.preventDefault();
     }, []);
 
@@ -83,7 +73,6 @@ export function PDFDropZone({ onFileSelect, isProcessing }: PDFDropZoneProps) {
 
     // 수동으로 파일 선택할 수 있는 버튼 추가
     const handleClick = useCallback(() => {
-        console.log('PDFDropZone: Manual click');
         open();
     }, [open]);
 

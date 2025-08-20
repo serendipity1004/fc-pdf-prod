@@ -73,7 +73,55 @@ export const usePDFProcessor = () => {
             }));
 
             const pages = await splitter.splitPages(baseFileName);
-            setSplitPages(pages);
+
+            // 썸네일 생성 (백그라운드에서)
+            console.log(`${pages.length}개 페이지에 대한 썸네일 생성 시작`);
+            const pagesWithThumbnails = await Promise.all(
+                pages.map(async (page, index) => {
+                    try {
+                        console.log(`페이지 ${page.pageNumber} 썸네일 생성 시작 (${index + 1}/${pages.length})`);
+                        const { generatePDFThumbnail } = await import('../lib/pdf-utils');
+                        const thumbnail = await generatePDFThumbnail(page.pdfBytes, page.pageNumber);
+
+                        // 썸네일이 성공적으로 생성되었는지 확인
+                        if (thumbnail && thumbnail.length > 0) {
+                            console.log(`페이지 ${page.pageNumber} 썸네일 생성 완료`);
+                            return { ...page, thumbnail };
+                        } else {
+                            console.warn(`페이지 ${page.pageNumber} 썸네일 생성 실패: 빈 결과`);
+                            return page;
+                        }
+                    } catch (error) {
+                        console.warn(`페이지 ${page.pageNumber} 썸네일 생성 실패:`, error);
+                        if (error instanceof Error) {
+                            console.warn(`에러 메시지: ${error.message}`);
+                        }
+                        return page;
+                    }
+                })
+            );
+
+            console.log('모든 페이지 썸네일 생성 완료');
+            console.log('생성된 페이지들:', pagesWithThumbnails.map(p => ({
+                pageNumber: p.pageNumber,
+                hasThumbnail: !!p.thumbnail,
+                thumbnailLength: p.thumbnail?.length || 0,
+                thumbnailPreview: p.thumbnail ? p.thumbnail.substring(0, 50) + '...' : '없음'
+            })));
+
+            // 첫 번째 페이지의 전체 객체 구조 확인
+            if (pagesWithThumbnails.length > 0) {
+                console.log('첫 번째 페이지 전체 객체:', pagesWithThumbnails[0]);
+                console.log('첫 번째 페이지 thumbnail 속성:', pagesWithThumbnails[0].thumbnail);
+            }
+
+            setSplitPages(pagesWithThumbnails);
+
+            // 상태 업데이트 후 강제 리렌더링 트리거
+            setTimeout(() => {
+                console.log('강제 리렌더링 트리거');
+                setSplitPages([...pagesWithThumbnails]);
+            }, 100);
 
             setProcessingState(prev => ({
                 ...prev,
@@ -107,7 +155,55 @@ export const usePDFProcessor = () => {
             }));
 
             const pages = await splitter.splitSpecificPages(baseFileName, pageNumbers);
-            setSplitPages(pages);
+
+            // 썸네일 생성 (백그라운드에서)
+            console.log(`${pages.length}개 선택 페이지에 대한 썸네일 생성 시작`);
+            const pagesWithThumbnails = await Promise.all(
+                pages.map(async (page, index) => {
+                    try {
+                        console.log(`페이지 ${page.pageNumber} 썸네일 생성 시작 (${index + 1}/${pages.length})`);
+                        const { generatePDFThumbnail } = await import('../lib/pdf-utils');
+                        const thumbnail = await generatePDFThumbnail(page.pdfBytes, page.pageNumber);
+
+                        // 썸네일이 성공적으로 생성되었는지 확인
+                        if (thumbnail && thumbnail.length > 0) {
+                            console.log(`페이지 ${page.pageNumber} 썸네일 생성 완료`);
+                            return { ...page, thumbnail };
+                        } else {
+                            console.warn(`페이지 ${page.pageNumber} 썸네일 생성 실패: 빈 결과`);
+                            return page;
+                        }
+                    } catch (error) {
+                        console.warn(`페이지 ${page.pageNumber} 썸네일 생성 실패:`, error);
+                        if (error instanceof Error) {
+                            console.warn(`에러 메시지: ${error.message}`);
+                        }
+                        return page;
+                    }
+                })
+            );
+
+            console.log('모든 선택 페이지 썸네일 생성 완료');
+            console.log('생성된 선택 페이지들:', pagesWithThumbnails.map(p => ({
+                pageNumber: p.pageNumber,
+                hasThumbnail: !!p.thumbnail,
+                thumbnailLength: p.thumbnail?.length || 0,
+                thumbnailPreview: p.thumbnail ? p.thumbnail.substring(0, 50) + '...' : '없음'
+            })));
+
+            // 첫 번째 페이지의 전체 객체 구조 확인
+            if (pagesWithThumbnails.length > 0) {
+                console.log('첫 번째 선택 페이지 전체 객체:', pagesWithThumbnails[0]);
+                console.log('첫 번째 선택 페이지 thumbnail 속성:', pagesWithThumbnails[0].thumbnail);
+            }
+
+            setSplitPages(pagesWithThumbnails);
+
+            // 상태 업데이트 후 강제 리렌더링 트리거
+            setTimeout(() => {
+                console.log('선택 페이지 강제 리렌더링 트리거');
+                setSplitPages([...pagesWithThumbnails]);
+            }, 100);
 
             setProcessingState(prev => ({
                 ...prev,

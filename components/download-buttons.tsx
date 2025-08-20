@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { SplitPage } from '../lib/pdf-utils';
+import { PDFThumbnail } from './pdf-thumbnail';
 
 interface DownloadButtonsProps {
     splitPages: SplitPage[];
@@ -96,34 +97,53 @@ export const DownloadButtons: React.FC<DownloadButtonsProps> = ({
                 </div>
 
                 {/* 페이지 선택 그리드 */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                    {splitPages.map((page) => (
-                        <div
-                            key={page.pageNumber}
-                            className="relative border border-border rounded-lg p-3 hover:border-primary/50 transition-colors bg-muted/50"
-                        >
-                            <label className="flex items-center space-x-2 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={selectedPages.has(page.pageNumber)}
-                                    onChange={() => handlePageSelect(page.pageNumber)}
-                                    className="rounded border-border text-primary focus:ring-primary"
-                                />
-                                <span className="text-sm font-medium text-card-foreground">
-                                    페이지 {page.pageNumber}
-                                </span>
-                            </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                    {splitPages.map((page) => {
+                        console.log(`DownloadButtons: 페이지 ${page.pageNumber} 렌더링`, {
+                            hasThumbnail: !!page.thumbnail,
+                            thumbnailLength: page.thumbnail?.length || 0,
+                            thumbnailPreview: page.thumbnail ? page.thumbnail.substring(0, 50) + '...' : '없음'
+                        });
 
-                            {/* 개별 다운로드 버튼 */}
-                            <button
-                                onClick={() => onDownloadPage(page)}
-                                disabled={isProcessing}
-                                className="mt-2 w-full bg-muted hover:bg-muted/80 disabled:bg-muted/30 text-muted-foreground px-3 py-1 rounded text-xs font-medium transition-colors"
+                        return (
+                            <div
+                                key={page.pageNumber}
+                                className="relative border border-border rounded-lg p-4 hover:border-primary/50 transition-all duration-200 bg-card hover:bg-muted/30 hover:shadow-md"
                             >
-                                개별 다운로드
-                            </button>
-                        </div>
-                    ))}
+                                {/* 썸네일 */}
+                                <div className="mb-3">
+                                    <PDFThumbnail
+                                        page={page}
+                                        className="w-full h-36"
+                                    />
+                                </div>
+
+                                {/* 체크박스와 페이지 번호 */}
+                                <div className="flex items-center justify-between mb-3">
+                                    <label className="flex items-center space-x-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedPages.has(page.pageNumber)}
+                                            onChange={() => handlePageSelect(page.pageNumber)}
+                                            className="rounded border-border text-primary focus:ring-primary focus:ring-2"
+                                        />
+                                        <span className="text-sm font-medium text-card-foreground">
+                                            페이지 {page.pageNumber}
+                                        </span>
+                                    </label>
+                                </div>
+
+                                {/* 개별 다운로드 버튼 */}
+                                <button
+                                    onClick={() => onDownloadPage(page)}
+                                    disabled={isProcessing}
+                                    className="w-full bg-primary/10 hover:bg-primary/20 disabled:bg-muted/30 text-primary hover:text-primary/80 disabled:text-muted-foreground px-3 py-2 rounded-lg text-sm font-medium transition-colors border border-primary/20 hover:border-primary/40"
+                                >
+                                    {isProcessing ? '처리 중...' : '개별 다운로드'}
+                                </button>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </div>
