@@ -1,6 +1,11 @@
+'use client';
+
 import React, { useState } from 'react';
 import { SplitPage } from '../lib/pdf-utils';
 import { PDFThumbnail } from './pdf-thumbnail';
+import { AdBanner } from './ad-banner';
+import { AdSettings, AdSettings as AdSettingsType } from './ad-settings';
+import { useAdManager } from '../hooks/use-ad-manager';
 
 interface DownloadButtonsProps {
     splitPages: SplitPage[];
@@ -20,6 +25,21 @@ export const DownloadButtons: React.FC<DownloadButtonsProps> = ({
     isProcessing
 }) => {
     const [selectedPages, setSelectedPages] = useState<Set<number>>(new Set());
+    const [adSettings, setAdSettings] = useState<AdSettingsType>({
+        enabled: true,
+        delay: 3000,
+        duration: 8000,
+        showBeforeDownload: true
+    });
+
+    // 광고 관리 훅 사용
+    const {
+        showAd,
+        adCount,
+        isAdLoading,
+        showAdBeforeAction,
+        hideAd
+    } = useAdManager(adSettings);
 
     const handlePageSelect = (pageNumber: number) => {
         const newSelected = new Set(selectedPages);
@@ -42,7 +62,7 @@ export const DownloadButtons: React.FC<DownloadButtonsProps> = ({
     const handleDownloadSelected = async () => {
         const pages = splitPages.filter(page => selectedPages.has(page.pageNumber));
         if (pages.length > 0) {
-            await onDownloadSelected(pages, baseFileName);
+            await showAdBeforeAction(() => onDownloadSelected(pages, baseFileName));
         }
     };
 
@@ -55,18 +75,62 @@ export const DownloadButtons: React.FC<DownloadButtonsProps> = ({
 
     return (
         <div className="space-y-6">
+            {/* 광고 배너 */}
+            {showAd && (
+                <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                        <h3 className="text-lg font-semibold text-card-foreground">
+                            광고를 보고 다운로드를 시작하세요
+                        </h3>
+                        <div className="flex items-center gap-3">
+                            <AdSettings
+                                onSettingsChange={setAdSettings}
+                                className="text-xs"
+                            />
+                            <button
+                                onClick={hideAd}
+                                className="text-sm text-muted-foreground hover:text-card-foreground transition-colors"
+                            >
+                                건너뛰기
+                            </button>
+                        </div>
+                    </div>
+
+                    <AdBanner
+                        adSlot="YOUR_AD_SLOT_ID"
+                        title="다운로드 전 광고"
+                        description={`광고를 ${isAdLoading ? '로딩 중...' : `${adSettings.delay / 1000}초간`} 시청하면 다운로드가 시작됩니다`}
+                        className="w-full"
+                    />
+
+                    {isAdLoading && (
+                        <div className="text-center py-4">
+                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
+                            <p className="text-sm text-muted-foreground">
+                                광고 로딩 중... 잠시만 기다려주세요
+                            </p>
+                        </div>
+                    )}
+                </div>
+            )}
+
             {/* 전체 다운로드 섹션 */}
             <div className="bg-card rounded-lg shadow p-6 border border-border">
-                <h3 className="text-lg font-semibold text-card-foreground mb-4">
-                    전체 페이지 다운로드
-                </h3>
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-card-foreground">
+                        전체 페이지 다운로드
+                    </h3>
+                    <AdSettings
+                        onSettingsChange={setAdSettings}
+                    />
+                </div>
                 <div className="flex flex-wrap gap-3">
                     <button
-                        onClick={onDownloadAll}
-                        disabled={isProcessing}
+                        onClick={() => showAdBeforeAction(onDownloadAll)}
+                        disabled={isProcessing || showAd}
                         className="bg-primary hover:bg-primary/90 disabled:bg-muted text-primary-foreground px-6 py-2 rounded-lg font-medium transition-colors"
                     >
-                        전체 ZIP 다운로드 ({splitPages.length}페이지)
+                        {showAd ? '광고 시청 중...' : `전체 ZIP 다운로드 (${splitPages.length}페이지)`}
                     </button>
                 </div>
             </div>
@@ -87,10 +151,10 @@ export const DownloadButtons: React.FC<DownloadButtonsProps> = ({
                         {someSelected && (
                             <button
                                 onClick={handleDownloadSelected}
-                                disabled={isProcessing}
+                                disabled={isProcessing || showAd}
                                 className="bg-green-600 hover:bg-green-700 disabled:bg-muted text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                             >
-                                선택된 {selectedPages.size}페이지 ZIP 다운로드
+                                {showAd ? '광고 시청 중...' : `선택된 ${selectedPages.size}페이지 ZIP 다운로드`}
                             </button>
                         )}
                     </div>
@@ -135,17 +199,24 @@ export const DownloadButtons: React.FC<DownloadButtonsProps> = ({
 
                                 {/* 개별 다운로드 버튼 */}
                                 <button
-                                    onClick={() => onDownloadPage(page)}
-                                    disabled={isProcessing}
+                                    onClick={() => showAdBeforeAction(() => onDownloadPage(page))}
+                                    disabled={isProcessing || showAd}
                                     className="w-full bg-primary/10 hover:bg-primary/20 disabled:bg-muted/30 text-primary hover:text-primary/80 disabled:text-muted-foreground px-3 py-2 rounded-lg text-sm font-medium transition-colors border border-primary/20 hover:border-primary/40"
                                 >
-                                    {isProcessing ? '처리 중...' : '개별 다운로드'}
+                                    {showAd ? '광고 시청 중...' : (isProcessing ? '처리 중...' : '개별 다운로드')}
                                 </button>
                             </div>
                         );
                     })}
                 </div>
             </div>
+
+            {/* 광고 통계 (선택사항) */}
+            {adCount > 0 && (
+                <div className="text-center text-xs text-muted-foreground">
+                    오늘 {adCount}개의 광고를 시청했습니다
+                </div>
+            )}
         </div>
     );
 };
